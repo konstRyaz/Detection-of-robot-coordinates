@@ -1,0 +1,125 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- User-facing args -->
+  <arg name="scenario" default="empty"/>
+  <arg name="trajectory" default="circle"/>
+
+  <!-- Common sim args -->
+  <arg name="spawn_robot" default="true"/>
+  <arg name="robot_model" default="$(find sim_pkg)/models/robot_with_markers/model.sdf"/>
+  <arg name="robot_name" default="robot_with_markers"/>
+  <arg name="robot_x" default="0.0"/>
+  <arg name="robot_y" default="0.0"/>
+  <arg name="robot_z" default="0.1"/>
+  <arg name="publish_static_camera_tf" default="true"/>
+  <arg name="gui" default="true"/>
+  <arg name="headless" default="false"/>
+  <arg name="use_rviz" default="true"/>
+
+  <!-- Tracker/logging args -->
+  <arg name="log_trajectory" default="true"/>
+  <arg name="logging_initially_on" default="false"/>
+  <arg name="log_format" default="json"/>r
+  <!-- Save logs relative to repo root -->
+  <arg name="log_file" default="$(find sim_pkg)/../../../tracker_logs/trajectory.json"/>
+  <arg name="png_output" default="$(find sim_pkg)/../../../tracker_logs/trajectory.png"/>
+
+  <!-- ========================================================= -->
+  <!-- Scenario: empty -->
+  <!-- ========================================================= -->
+  <group if="$(eval arg('scenario') == 'empty')">
+    <include file="$(find sim_pkg)/launch/sim.launch">
+      <arg name="world_file" value="$(find sim_pkg)/worlds/arena_empty.world"/>
+      <arg name="spawn_robot" value="$(arg spawn_robot)"/>
+      <arg name="robot_model" value="$(arg robot_model)"/>
+      <arg name="robot_name" value="$(arg robot_name)"/>
+      <arg name="robot_x" value="$(arg robot_x)"/>
+      <arg name="robot_y" value="$(arg robot_y)"/>
+      <arg name="robot_z" value="$(arg robot_z)"/>
+      <arg name="publish_static_camera_tf" value="$(arg publish_static_camera_tf)"/>
+      <arg name="gui" value="$(arg gui)"/>
+      <arg name="headless" value="$(arg headless)"/>
+    </include>
+
+    <include file="$(find tracker_pkg)/launch/tracker.launch">
+      <arg name="world_file" value="$(find sim_pkg)/worlds/arena_empty.world"/>
+      <arg name="log_trajectory" value="$(arg log_trajectory)"/>
+      <arg name="logging_initially_on" value="$(arg logging_initially_on)"/>
+      <arg name="log_format" value="$(arg log_format)"/>
+      <arg name="log_file" value="$(arg log_file)"/>
+      <arg name="png_output" value="$(arg png_output)"/>
+    </include>
+  </group>
+
+  <!-- ========================================================= -->
+  <!-- Scenario: obstacles -->
+  <!-- ========================================================= -->
+  <group if="$(eval arg('scenario') == 'obstacles')">
+    <include file="$(find sim_pkg)/launch/sim.launch">
+      <arg name="world_file" value="$(find sim_pkg)/worlds/arena_obstacles.world"/>
+      <arg name="spawn_robot" value="$(arg spawn_robot)"/>
+      <arg name="robot_model" value="$(arg robot_model)"/>
+      <arg name="robot_name" value="$(arg robot_name)"/>
+      <arg name="robot_x" value="$(arg robot_x)"/>
+      <arg name="robot_y" value="$(arg robot_y)"/>
+      <arg name="robot_z" value="$(arg robot_z)"/>
+      <arg name="publish_static_camera_tf" value="$(arg publish_static_camera_tf)"/>
+      <arg name="gui" value="$(arg gui)"/>
+      <arg name="headless" value="$(arg headless)"/>
+    </include>
+
+    <include file="$(find tracker_pkg)/launch/tracker.launch">
+      <arg name="world_file" value="$(find sim_pkg)/worlds/arena_obstacles.world"/>
+      <arg name="log_trajectory" value="$(arg log_trajectory)"/>
+      <arg name="logging_initially_on" value="$(arg logging_initially_on)"/>
+      <arg name="log_format" value="$(arg log_format)"/>
+      <arg name="log_file" value="$(arg log_file)"/>
+      <arg name="png_output" value="$(arg png_output)"/>
+    </include>
+  </group>
+
+  <!-- ========================================================= -->
+  <!-- Scenario: corridor -->
+  <!-- ========================================================= -->
+  <group if="$(eval arg('scenario') == 'corridor')">
+    <include file="$(find sim_pkg)/launch/sim.launch">
+      <arg name="world_file" value="$(find sim_pkg)/worlds/corridor.world"/>
+      <arg name="spawn_robot" value="$(arg spawn_robot)"/>
+      <arg name="robot_model" value="$(arg robot_model)"/>
+      <arg name="robot_name" value="$(arg robot_name)"/>
+      <arg name="robot_x" value="$(arg robot_x)"/>
+      <arg name="robot_y" value="$(arg robot_y)"/>
+      <arg name="robot_z" value="$(arg robot_z)"/>
+      <arg name="publish_static_camera_tf" value="$(arg publish_static_camera_tf)"/>
+      <arg name="gui" value="$(arg gui)"/>
+      <arg name="headless" value="$(arg headless)"/>
+    </include>
+
+    <include file="$(find tracker_pkg)/launch/tracker.launch">
+      <arg name="world_file" value="$(find sim_pkg)/worlds/corridor.world"/>
+      <arg name="log_trajectory" value="$(arg log_trajectory)"/>
+      <arg name="logging_initially_on" value="$(arg logging_initially_on)"/>
+      <arg name="log_format" value="$(arg log_format)"/>
+      <arg name="log_file" value="$(arg log_file)"/>
+      <arg name="png_output" value="$(arg png_output)"/>
+    </include>
+  </group>
+
+  <!-- Robot motion node -->
+  <node name="robot_motion"
+        pkg="sim_pkg"
+        type="move_robot.py"
+        output="screen"
+        required="false"
+        if="$(arg spawn_robot)">
+    <param name="radius" value="0.6"/>
+    <param name="angular_speed" value="0.35"/>
+    <param name="trajectory" value="$(arg trajectory)"/>
+  </node>
+
+  <!-- RViz -->
+  <node name="rviz" pkg="rviz" type="rviz"
+        args="-d $(find tracker_pkg)/rviz/tracker.rviz"
+        output="screen" required="false"
+        if="$(arg use_rviz)"/>
+</launch>
